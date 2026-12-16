@@ -39,13 +39,11 @@ namespace DirectoryService.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
-                    b.Property<string>("FinalKey")
-                        .IsRequired()
+                    b.Property<string>("Key")
                         .HasColumnType("jsonb")
-                        .HasColumnName("final_key");
+                        .HasColumnName("key");
 
                     b.Property<string>("RawKey")
-                        .IsRequired()
                         .HasColumnType("jsonb")
                         .HasColumnName("raw_key");
 
@@ -78,6 +76,64 @@ namespace DirectoryService.Migrations
                     b.UseTphMappingStrategy();
                 });
 
+            modelBuilder.Entity("DirectoryService.MediaProcessing.VideoProcess", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasColumnType("text")
+                        .HasColumnName("error_message");
+
+                    b.Property<bool>("IsCriticalError")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_critical_error");
+
+                    b.Property<int>("MaxRetries")
+                        .HasColumnType("integer")
+                        .HasColumnName("max_retries");
+
+                    b.Property<DateTime>("NextRetryAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("next_retry_at");
+
+                    b.Property<int>("ProcessingPercentage")
+                        .HasColumnType("integer")
+                        .HasColumnName("processing_percentage");
+
+                    b.Property<int>("RetryCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("retry_count");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("VideoAssetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("video_asset_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VideoAssetId")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "NextRetryAt");
+
+                    b.ToTable("video_processes", "FileService");
+                });
+
             modelBuilder.Entity("DirectoryService.Assets.PreviewAsset", b =>
                 {
                     b.HasBaseType("DirectoryService.Assets.MediaAsset");
@@ -106,7 +162,7 @@ namespace DirectoryService.Migrations
 
             modelBuilder.Entity("DirectoryService.Assets.MediaAsset", b =>
                 {
-                    b.OwnsOne("DirectoryService.MediaData", "MediaData", b1 =>
+                    b.OwnsOne("DirectoryService.VOs.MediaData", "MediaData", b1 =>
                         {
                             b1.Property<Guid>("MediaAssetId")
                                 .HasColumnType("uuid");
@@ -128,7 +184,7 @@ namespace DirectoryService.Migrations
                             b1.WithOwner()
                                 .HasForeignKey("MediaAssetId");
 
-                            b1.OwnsOne("DirectoryService.ContentType", "ContentType", b2 =>
+                            b1.OwnsOne("DirectoryService.VOs.ContentType", "ContentType", b2 =>
                                 {
                                     b2.Property<Guid>("MediaDataMediaAssetId")
                                         .HasColumnType("uuid");
@@ -140,7 +196,6 @@ namespace DirectoryService.Migrations
 
                                     b2.Property<string>("Value")
                                         .IsRequired()
-                                        .ValueGeneratedOnUpdateSometimes()
                                         .HasColumnType("text")
                                         .HasColumnName("value");
 
@@ -152,7 +207,7 @@ namespace DirectoryService.Migrations
                                         .HasForeignKey("MediaDataMediaAssetId");
                                 });
 
-                            b1.OwnsOne("DirectoryService.FileName", "FileName", b2 =>
+                            b1.OwnsOne("DirectoryService.VOs.FileName", "FileName", b2 =>
                                 {
                                     b2.Property<Guid>("MediaDataMediaAssetId")
                                         .HasColumnType("uuid");
@@ -166,12 +221,6 @@ namespace DirectoryService.Migrations
                                         .IsRequired()
                                         .HasColumnType("text")
                                         .HasColumnName("name");
-
-                                    b2.Property<string>("Value")
-                                        .IsRequired()
-                                        .ValueGeneratedOnUpdateSometimes()
-                                        .HasColumnType("text")
-                                        .HasColumnName("value");
 
                                     b2.HasKey("MediaDataMediaAssetId");
 
@@ -188,7 +237,7 @@ namespace DirectoryService.Migrations
                                 .IsRequired();
                         });
 
-                    b.OwnsOne("DirectoryService.MediaOwner", "Owner", b1 =>
+                    b.OwnsOne("DirectoryService.VOs.MediaOwner", "Owner", b1 =>
                         {
                             b1.Property<Guid>("MediaAssetId")
                                 .HasColumnType("uuid");
@@ -215,6 +264,71 @@ namespace DirectoryService.Migrations
 
                     b.Navigation("Owner")
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("DirectoryService.MediaProcessing.VideoProcess", b =>
+                {
+                    b.HasOne("DirectoryService.Assets.VideoAsset", null)
+                        .WithMany()
+                        .HasForeignKey("VideoAssetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsMany("DirectoryService.MediaProcessing.ProcessingStep", "Steps", b1 =>
+                        {
+                            b1.Property<Guid>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("uuid")
+                                .HasColumnName("id");
+
+                            b1.Property<DateTime?>("CompletedAt")
+                                .HasColumnType("timestamp with time zone")
+                                .HasColumnName("completed_at");
+
+                            b1.Property<string>("ErrorMessage")
+                                .HasColumnType("text")
+                                .HasColumnName("error_message");
+
+                            b1.Property<int>("Order")
+                                .HasColumnType("integer")
+                                .HasColumnName("step_order");
+
+                            b1.Property<string>("ResultData")
+                                .HasColumnType("text")
+                                .HasColumnName("result_data");
+
+                            b1.Property<DateTime?>("StartedAt")
+                                .HasColumnType("timestamp with time zone")
+                                .HasColumnName("started_at");
+
+                            b1.Property<string>("Status")
+                                .IsRequired()
+                                .HasColumnType("text")
+                                .HasColumnName("status");
+
+                            b1.Property<string>("StepType")
+                                .IsRequired()
+                                .HasColumnType("text")
+                                .HasColumnName("step_type");
+
+                            b1.Property<int>("Weight")
+                                .HasColumnType("integer")
+                                .HasColumnName("weight");
+
+                            b1.Property<Guid>("video_process_id")
+                                .HasColumnType("uuid");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("video_process_id");
+
+                            b1.ToTable("video_processing_steps", "FileService");
+
+                            b1.WithOwner()
+                                .HasForeignKey("video_process_id");
+                        });
+
+                    b.Navigation("Steps");
                 });
 #pragma warning restore 612, 618
         }
