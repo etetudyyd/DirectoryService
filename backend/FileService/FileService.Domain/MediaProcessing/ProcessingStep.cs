@@ -39,7 +39,7 @@ public sealed class ProcessingStep
         if (Status != StepStatus.PENDING)
             return Error.Validation("step.invalid.status", $"Can not start with PENDING process, current: {Status}");
 
-        Status = StepStatus.PENDING;
+        Status = StepStatus.IN_PROGRESS;
         StartedAt = DateTime.Now;
 
         return UnitResult.Success<Error>();
@@ -47,8 +47,8 @@ public sealed class ProcessingStep
 
     internal UnitResult<Error> Complete(string? resultData = null)
     {
-        if (Status != StepStatus.PENDING)
-            return Error.Validation("step.invalid.status", $"Can only complete with PENDING status, current: {Status}");
+        if (Status != StepStatus.IN_PROGRESS)
+            return Error.Validation("step.invalid.status", $"Can only complete with IN_PROGRESS status, current: {Status}");
 
         Status = StepStatus.COMPLETED;
         ResultData = resultData;
