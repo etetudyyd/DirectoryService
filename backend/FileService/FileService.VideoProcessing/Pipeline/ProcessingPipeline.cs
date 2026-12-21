@@ -89,7 +89,7 @@ public class ProcessingPipeline : IProcessingPipeline
                 context.VideoProcess.Fail(executionResult.Error.Message, isCritical: true);
                 context.VideoAsset.FailProcessing(DateTime.UtcNow);
                 
-                UnitResult<Error> saveResult = await _transactionManager.SaveChangesAsync(cancellationToken);
+                UnitResult<Error> saveResult = await _transactionManager.SaveChangesAsync(CancellationToken.None);
                 if (saveResult.IsFailure)
                 {
                     _logger.LogError("Failed to save current processing step: {StepType}, ID: {VideoAssetId}", currentStep.StepType, videoAssetId);
@@ -100,7 +100,7 @@ public class ProcessingPipeline : IProcessingPipeline
             context.VideoProcess.CompleteCurrentStep();
             _logger.LogInformation("Step completed for VideoAssetId: {VideoAssetId}, Progress: {Progress}%", videoAssetId, context.VideoProcess.ProcessingPercentage);
             
-            var completeSaveResult = await _transactionManager.SaveChangesAsync(cancellationToken);
+            var completeSaveResult = await _transactionManager.SaveChangesAsync(CancellationToken.None);
             if (completeSaveResult.IsFailure)
             {
                 _logger.LogError("Failed to save progress after step {StepType} for VideoAssetID: {VideoAssetId}", currentStep.StepType, videoAssetId);

@@ -10,3 +10,4 @@ public interface IProcessingStepHandler
     
     Task<Result<ProcessingContext, Error>> ExecuteAsync(ProcessingContext context, CancellationToken cancellationToken = default);
 }
+
