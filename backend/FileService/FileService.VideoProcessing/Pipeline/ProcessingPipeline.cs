@@ -48,14 +48,14 @@ public class ProcessingPipeline : IProcessingPipeline
             if (stepResult.IsFailure)
             {
                 _logger.LogWarning("Failed to process next step for VideoAssetID: {VideoAssetId}, Status: {Status}", videoAssetId, context.VideoProcess.Status);
-                
+                context.VideoAsset.FailProcessing(DateTime.UtcNow);
                 return stepResult.Error;
             }
 
             if (stepResult.Value is null)
             {
                 _logger.LogInformation("All processing steps completed for VideoAssetID: {VideoAssetId}, Status: {Status}",  videoAssetId, context.VideoProcess.Status);
-                
+                context.VideoAsset.CompleteProcessing(DateTime.UtcNow);
                 return UnitResult.Success<Error>();
             }
             
@@ -81,8 +81,8 @@ public class ProcessingPipeline : IProcessingPipeline
             if (executionResult.IsFailure)
             {
                 _logger.LogError("Failed to save current processing step: {Error}", executionResult.Error);
-                context.VideoProcess.FailCurrentStep(executionResult.Error.Message[0].ToString());
-                context.VideoProcess.Fail(executionResult.Error.Message[0].ToString(), isCritical: true);
+                context.VideoProcess.FailCurrentStep(executionResult.Error.Message);
+                context.VideoProcess.Fail(executionResult.Error.Message, isCritical: true);
                 
                 UnitResult<Error> saveResult = await _transactionManager.SaveChangesAsync(cancellationToken);
                 if (saveResult.IsFailure)

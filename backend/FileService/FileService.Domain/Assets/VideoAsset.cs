@@ -89,6 +89,13 @@ public class VideoAsset : MediaAsset
         return UnitResult.Success<Error>();
     }
 
+    public UnitResult<Error> FailProcessing(DateTime timestamp)
+    {
+        MarkFailed(timestamp);
+
+        return UnitResult.Success<Error>();
+    }
+
     public UnitResult<Error> StartProcessing()
     {
         if (Status != MediaStatus.UPLOADED)
@@ -102,4 +109,5 @@ public class VideoAsset : MediaAsset
 
         return UnitResult.Success<Error>();
     }
+
 }

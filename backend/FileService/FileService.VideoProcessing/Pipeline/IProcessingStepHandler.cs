@@ -8,5 +8,5 @@ public interface IProcessingStepHandler
 {
     StepType StepType { get; }
     
-    Task<Result<ProcessingContext, Error>> ExecuteAsync(Guid videoAssetId, CancellationToken cancellationToken = default);
+    Task<Result<ProcessingContext, Error>> ExecuteAsync(ProcessingContext context, CancellationToken cancellationToken = default);
 }
