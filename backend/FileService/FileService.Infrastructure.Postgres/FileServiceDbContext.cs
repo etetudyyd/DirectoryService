@@ -1,4 +1,5 @@
 ﻿using DirectoryService.Assets;
+using DirectoryService.MediaProcessing;
 using DirectoryService.VOs;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -13,6 +14,8 @@ public class FileServiceDbContext : DbContext, IReadDbContext
     }
 
     public DbSet<MediaAsset> MediaAssets => Set<MediaAsset>();
+
+    public DbSet<VideoProcess> VideoProcesses => Set<VideoProcess>();
 
     public IQueryable<MediaAsset> MediaAssetsRead => MediaAssets.AsQueryable().AsNoTracking();
 

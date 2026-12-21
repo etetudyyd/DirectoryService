@@ -122,6 +122,7 @@ public enum MediaStatus
 {
     UPLOADING,
     UPLOADED,
+    PROCESSING,
     READY,
     FAILED,
     DELETED,

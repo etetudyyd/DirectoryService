@@ -18,19 +18,10 @@ public class MediaAssetsRepository : IMediaAssetsRepository
         _logger = logger;
     }
 
-    public async Task<Result<Guid, Error>> AddAsync(MediaAsset mediaAsset, CancellationToken cancellationToken)
+    public Result<Guid, Error> Add(MediaAsset mediaAsset, CancellationToken cancellationToken)
     {
-        try
-        {
-            await _dbContext.MediaAssets.AddAsync(mediaAsset, cancellationToken);
-            await _dbContext.SaveChangesAsync(cancellationToken);
-
-            return mediaAsset.Id;
-        }
-        catch (Exception ex)
-        {
-            return GeneralErrors.General.ValueIsInvalid(ex.Message);
-        }
+        _dbContext.MediaAssets.Add(mediaAsset);
+        return mediaAsset.Id;
     }
 
     public async Task<Result<MediaAsset, Error>> GetBy(Expression<Func<MediaAsset, bool>> predicate, CancellationToken cancellationToken = default)
@@ -42,6 +33,21 @@ public class MediaAssetsRepository : IMediaAssetsRepository
 
         return mediaAsset;
     }
+
+    public async Task<Result<VideoAsset, Error>> GetVideoBy(
+        Expression<Func<VideoAsset, bool>> predicate,
+        CancellationToken cancellationToken = default)
+    {
+        VideoAsset? videoAsset = await _dbContext.MediaAssets
+            .OfType<VideoAsset>()
+            .FirstOrDefaultAsync(predicate, cancellationToken);
+
+        if (videoAsset is null)
+            return GeneralErrors.General.NotFound();
+
+        return videoAsset;
+    }
+
 
     public async Task<UnitResult<Error>> RemoveAsync(MediaAsset mediaAsset, CancellationToken cancellationToken = default)
     {
@@ -57,17 +63,5 @@ public class MediaAssetsRepository : IMediaAssetsRepository
         }
 
         return UnitResult.Success<Error>();
-    }
-
-    public async Task SaveChangesAsync(CancellationToken cancellationToken = default)
-    {
-        try
-        {
-            await _dbContext.SaveChangesAsync(cancellationToken);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError("Failed to save changes of mediaAsset. {ex}", ex);
-        }
     }
 }

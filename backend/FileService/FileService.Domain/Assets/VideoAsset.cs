@@ -1,4 +1,5 @@
 ﻿using CSharpFunctionalExtensions;
+using DirectoryService.MediaProcessing;
 using DirectoryService.Types;
 using DirectoryService.VOs;
 using Shared.SharedKernel;
@@ -15,6 +16,8 @@ public class VideoAsset : MediaAsset
     public const string MASTER_PLAYLIST_NAME = "master.m3u8";
 
     public static readonly string[] AllowedExtensions = ["mp4", "mkv", "avi", "mov"];
+
+    public VideoMetaData? MetaData { get; private set; }
 
     public StorageKey HlsRootKey { get; private set; }
 
@@ -68,6 +71,11 @@ public class VideoAsset : MediaAsset
 
     }
 
+    public void SetMetaData(VideoMetaData mediaData)
+    {
+        MetaData = mediaData;
+    }
+
     public UnitResult<Error> CompleteProcessing(DateTime timestamp)
     {
         Result<StorageKey, Error> newHlsRootKeyResult = HlsRootKey.AppendSegment(MASTER_PLAYLIST_NAME);
@@ -80,4 +88,26 @@ public class VideoAsset : MediaAsset
 
         return UnitResult.Success<Error>();
     }
+
+    public UnitResult<Error> FailProcessing(DateTime timestamp)
+    {
+        MarkFailed(timestamp);
+
+        return UnitResult.Success<Error>();
+    }
+
+    public UnitResult<Error> StartProcessing()
+    {
+        if (Status != MediaStatus.UPLOADED)
+            return Error.Validation("asset.invalid.status.transition", "Can only start processing from UPLOADED status");
+
+        if (!RequiresProcessing())
+            return Error.Validation("asset.processing.not.required", "This asset type does not require processing");
+
+        Status = MediaStatus.PROCESSING;
+        UpdatedAt = DateTime.UtcNow;
+
+        return UnitResult.Success<Error>();
+    }
+
 }
