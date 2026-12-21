@@ -25,6 +25,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FileService.IntegrationTest
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FileService.UnitTests", "tests\FileService.UnitTests\FileService.UnitTests.csproj", "{B3BDEDAB-7810-4D03-819D-9B5148ADD413}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FileService.VideoProcessing", "FileService.VideoProcessing\FileService.VideoProcessing.csproj", "{DF37CD25-A5DC-4968-9138-D28839C3A381}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -63,6 +65,10 @@ Global
 		{B3BDEDAB-7810-4D03-819D-9B5148ADD413}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{B3BDEDAB-7810-4D03-819D-9B5148ADD413}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{B3BDEDAB-7810-4D03-819D-9B5148ADD413}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DF37CD25-A5DC-4968-9138-D28839C3A381}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DF37CD25-A5DC-4968-9138-D28839C3A381}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DF37CD25-A5DC-4968-9138-D28839C3A381}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DF37CD25-A5DC-4968-9138-D28839C3A381}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{C9B6C212-A63E-428C-9E56-8CDED5C4E235} = {5B901DBE-4E4E-442F-A409-DC4451D2C2F9}
