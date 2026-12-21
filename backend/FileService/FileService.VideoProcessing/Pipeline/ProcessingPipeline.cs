@@ -49,6 +49,7 @@ public class ProcessingPipeline : IProcessingPipeline
             {
                 _logger.LogWarning("Failed to process next step for VideoAssetID: {VideoAssetId}, Status: {Status}", videoAssetId, context.VideoProcess.Status);
                 context.VideoAsset.FailProcessing(DateTime.UtcNow);
+                await _transactionManager.SaveChangesAsync(cancellationToken);
                 return stepResult.Error;
             }
 
@@ -56,6 +57,7 @@ public class ProcessingPipeline : IProcessingPipeline
             {
                 _logger.LogInformation("All processing steps completed for VideoAssetID: {VideoAssetId}, Status: {Status}",  videoAssetId, context.VideoProcess.Status);
                 context.VideoAsset.CompleteProcessing(DateTime.UtcNow);
+                await _transactionManager.SaveChangesAsync(cancellationToken);
                 return UnitResult.Success<Error>();
             }
             
@@ -71,6 +73,8 @@ public class ProcessingPipeline : IProcessingPipeline
                 
                 context.VideoProcess.FailCurrentStep(error);
                 context.VideoProcess.Fail(error, isCritical: true);
+                context.VideoAsset.FailProcessing(DateTime.UtcNow);
+                
                 var saveResult = await _transactionManager.SaveChangesAsync(cancellationToken);
                 if (saveResult.IsFailure)
                     _logger.LogWarning("Failed to save current processing step: {StepType}, ID: {VideoAssetId}", currentStep.StepType, videoAssetId);
@@ -83,6 +87,7 @@ public class ProcessingPipeline : IProcessingPipeline
                 _logger.LogError("Failed to save current processing step: {Error}", executionResult.Error);
                 context.VideoProcess.FailCurrentStep(executionResult.Error.Message);
                 context.VideoProcess.Fail(executionResult.Error.Message, isCritical: true);
+                context.VideoAsset.FailProcessing(DateTime.UtcNow);
                 
                 UnitResult<Error> saveResult = await _transactionManager.SaveChangesAsync(cancellationToken);
                 if (saveResult.IsFailure)

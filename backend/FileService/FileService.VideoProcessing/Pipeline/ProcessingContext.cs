@@ -11,9 +11,9 @@ public sealed class ProcessingContext
     
     public required VideoAsset VideoAsset { get; init; }
     
-    public string? WorkingDirectory { get; private set; }
+    public string? WorkingDirectory { get; init; }
     
-    public string? HlsOutputDirectory { get; private set; }
+    public string? HlsOutputDirectory { get; init; }
     
-    public string? MediaAssetUrl { get; private set; }
+    public string? MediaAssetUrl { get; init; }
 }
