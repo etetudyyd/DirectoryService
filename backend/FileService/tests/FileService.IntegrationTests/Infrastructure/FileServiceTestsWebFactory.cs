@@ -1,5 +1,6 @@
 using System.Data.Common;
 using Amazon.S3;
+using DirectoryService.Database;
 using DirectoryService.FilesStorage;
 using FileService;
 using Microsoft.AspNetCore.Hosting;

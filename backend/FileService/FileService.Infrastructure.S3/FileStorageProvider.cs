@@ -11,17 +11,17 @@ using Shared.SharedKernel;
 
 namespace DirectoryService;
 
-public class S3Provider : IS3Provider
+public class FileStorageProvider : IFileStorageProvider
 {
     private readonly IAmazonS3 _s3Client;
     private readonly FileStorageOptions _fileStorageOptions;
-    private readonly ILogger<S3Provider> _logger;
+    private readonly ILogger<FileStorageProvider> _logger;
     private readonly SemaphoreSlim _requestsSemaphore;
 
-    public S3Provider(
+    public FileStorageProvider(
         IAmazonS3 s3Client,
         IOptions<FileStorageOptions> s3Options,
-        ILogger<S3Provider> logger)
+        ILogger<FileStorageProvider> logger)
     {
         _s3Client = s3Client;
         _fileStorageOptions = s3Options.Value;
@@ -32,14 +32,14 @@ public class S3Provider : IS3Provider
     public async Task<UnitResult<Error>> UploadFileAsync(
         StorageKey storageKey,
         Stream stream,
-        MediaData mediaData,
+        string contentType,
         CancellationToken cancellationToken)
     {
         var request = new PutObjectRequest
         {
             BucketName = storageKey.Bucket,
             Key = storageKey.Value,
-            ContentType = mediaData.ContentType.Value,
+            ContentType = contentType ?? "application/octet-stream",
             InputStream = stream,
         };
 

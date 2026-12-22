@@ -15,7 +15,7 @@ public static class DependencyInjectionS3Extensions
     {
         services.Configure<FileStorageOptions>(configuration.GetSection(nameof(FileStorageOptions)));
 
-        services.AddScoped<IS3Provider, S3Provider>();
+        services.AddScoped<IFileStorageProvider, FileStorageProvider>();
 
         services.AddSingleton<IAmazonS3>(sp =>
         {

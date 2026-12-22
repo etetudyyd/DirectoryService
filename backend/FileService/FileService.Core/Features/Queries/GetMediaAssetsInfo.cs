@@ -1,6 +1,7 @@
 ﻿using Core.Abstractions;
 using CSharpFunctionalExtensions;
 using DirectoryService.Assets;
+using DirectoryService.Database;
 using DirectoryService.Dtos;
 using DirectoryService.FilesStorage;
 using DirectoryService.HttpCommunication;
@@ -39,18 +40,18 @@ public record GetMediaAssetsInfoHandlerQuery(GetMediaAssetsInfoRequest Request) 
 
 public class GetMediaAssetsInfoHandler : IQueryHandler<GetMediaAssetsInfoResponse, GetMediaAssetsInfoHandlerQuery>
 {
-    private readonly IS3Provider _s3Provider;
+    private readonly IFileStorageProvider _fileStorageProvider;
     private readonly IReadDbContext _readDbContext;
     private readonly HybridCache _cache;
     private readonly FileStorageOptions _fileStorageOptions;
 
     public GetMediaAssetsInfoHandler(
-        IS3Provider s3Provider,
+        IFileStorageProvider fileStorageProvider,
         IReadDbContext readDbContext,
         HybridCache cache,
         IOptions<FileStorageOptions> fileStorageOptions)
     {
-        _s3Provider = s3Provider;
+        _fileStorageProvider = fileStorageProvider;
         _readDbContext = readDbContext;
         _cache = cache;
         _fileStorageOptions = fileStorageOptions.Value;
@@ -132,7 +133,7 @@ public class GetMediaAssetsInfoHandler : IQueryHandler<GetMediaAssetsInfoRespons
         if (!keysToGenerate.Any())
             return result;
 
-        Result<IReadOnlyList<MediaUrl>, Errors> mediaUrls = await _s3Provider.GetDownloadUrlsAsync(keysToGenerate);
+        Result<IReadOnlyList<MediaUrl>, Errors> mediaUrls = await _fileStorageProvider.GetDownloadUrlsAsync(keysToGenerate);
 
         if(mediaUrls.IsFailure)
             return result;

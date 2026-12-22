@@ -2,7 +2,7 @@
 using DirectoryService.MediaProcessing;
 using Shared.SharedKernel;
 
-namespace DirectoryService.Pipeline;
+namespace DirectoryService.Pipeline.Steps;
 
 public interface IProcessingStepHandler
 {

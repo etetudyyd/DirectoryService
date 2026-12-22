@@ -9,17 +9,21 @@ namespace DirectoryService.Assets;
 public class VideoAsset : MediaAsset
 {
     public const long MAX_SIZE = 5_368_709_120; // 5 GB
+
     public const string BUCKET = "videos";
     public const string ALLOWED_CONTENT_TYPE = "video";
     public const string RAW_PREFIX = "raw";
     public const string HLS_PREFIX = "hls";
+
     public const string MASTER_PLAYLIST_NAME = "master.m3u8";
+    public const string STREAM_PLAYLIST_PATTERN = "%v_stream.m3u8";
+    public const string SEGMENT_FILE_PATTERN = "%v_%06d.ts";
 
     public static readonly string[] AllowedExtensions = ["mp4", "mkv", "avi", "mov"];
 
-    public VideoMetaData? MetaData { get; private set; }
-
     public StorageKey HlsRootKey { get; private set; }
+
+    public VideoMetadata? MetaData { get; private set; }
 
     public VideoAsset() { }
 
@@ -71,12 +75,37 @@ public class VideoAsset : MediaAsset
 
     }
 
-    public void SetMetaData(VideoMetaData mediaData)
+    public void SetMetaData(VideoMetadata mediaData)
     {
         MetaData = mediaData;
     }
 
-    public UnitResult<Error> CompleteProcessing(DateTime timestamp)
+    public Result<StorageKey, Error> GetHlsRootKey()
+    {
+        return StorageKey.Create(BUCKET, HLS_PREFIX, Id.ToString());
+    }
+
+    public Result<StorageKey, Error> GetHlsMasterPlaylistKey()
+    {
+        Result<StorageKey, Error> hlsRoot = GetHlsRootKey();
+        if (hlsRoot.IsFailure)
+            return hlsRoot.Error;
+
+        return hlsRoot.Value.AppendKey(MASTER_PLAYLIST_NAME);
+    }
+
+    public UnitResult<Error> SetHlsMasterPlaylistKey(StorageKey key)
+    {
+        if (Status != MediaStatus.PROCESSING)
+            return Error.Validation("video.invalid.status", "This asset type does not support processing");
+
+        Key = key;
+        UpdatedAt = DateTime.UtcNow;
+
+        return UnitResult.Success<Error>();
+    }
+
+    public UnitResult<Error> CompleteProcessing()
     {
         Result<StorageKey, Error> newHlsRootKeyResult = HlsRootKey.AppendSegment(MASTER_PLAYLIST_NAME);
         if (newHlsRootKeyResult.IsFailure)
@@ -84,7 +113,7 @@ public class VideoAsset : MediaAsset
 
         HlsRootKey = newHlsRootKeyResult.Value;
 
-        MarkReady(HlsRootKey, timestamp);
+        MarkReady(HlsRootKey, DateTime.UtcNow);
 
         return UnitResult.Success<Error>();
     }

@@ -94,7 +94,7 @@ public class VideoProcess
         return Result.Success<ProcessingStep?, Error>(nextStep);
     }
 
-    private UnitResult<Error> Complete()
+    public UnitResult<Error> Complete()
     {
         if (Status != ProcessingStatus.IN_PROGRESS)
         {

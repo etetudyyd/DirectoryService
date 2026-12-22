@@ -1,4 +1,5 @@
-﻿using DirectoryService.Repositories;
+﻿using DirectoryService.Database;
+using DirectoryService.Repositories;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;

@@ -30,6 +30,6 @@ public class VideoProcessingService
         
         _logger.LogInformation("Finished processing video: {VideoAssetId}", videoAssetId);
 
-        return UnitResult.Success<Error>();
+        return pipelineResult;
     }
 }

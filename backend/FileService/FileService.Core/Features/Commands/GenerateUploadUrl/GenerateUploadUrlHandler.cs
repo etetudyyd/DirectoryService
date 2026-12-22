@@ -1,5 +1,6 @@
 ﻿using Core.Abstractions;
 using CSharpFunctionalExtensions;
+using DirectoryService.Database;
 using DirectoryService.FilesStorage;
 using Framework.Endpoints;
 using Microsoft.AspNetCore.Builder;
@@ -29,16 +30,16 @@ public class GenerateUploadUrlEndpoint : IEndpoint
 public class GenerateUploadUrlHandler : ICommandHandler<string, GenerateUploadUrlCommand>
 {
     private readonly IMediaAssetsRepository _mediaAssetRepository;
-    private readonly IS3Provider _s3Provider;
+    private readonly IFileStorageProvider _fileStorageProvider;
     private readonly ILogger<GenerateUploadUrlHandler> _logger;
 
     public GenerateUploadUrlHandler(
         IMediaAssetsRepository mediaAssetRepository,
-        IS3Provider s3Provider,
+        IFileStorageProvider fileStorageProvider,
         ILogger<GenerateUploadUrlHandler> logger)
     {
         _mediaAssetRepository = mediaAssetRepository;
-        _s3Provider = s3Provider;
+        _fileStorageProvider = fileStorageProvider;
         _logger = logger;
     }
 
@@ -56,7 +57,7 @@ public class GenerateUploadUrlHandler : ICommandHandler<string, GenerateUploadUr
 
         var mediaAsset = mediaAssetResult.Value;
 
-        var downloadResult = await _s3Provider.GenerateUploadUrlAsync(mediaAsset.RawKey, mediaAsset.MediaData);
+        var downloadResult = await _fileStorageProvider.GenerateUploadUrlAsync(mediaAsset.RawKey, mediaAsset.MediaData);
 
         if (downloadResult.IsFailure)
         {

@@ -2,6 +2,7 @@
 using Core.Validation;
 using CSharpFunctionalExtensions;
 using DirectoryService.Assets;
+using DirectoryService.Database;
 using DirectoryService.FilesStorage;
 using DirectoryService.Requests;
 using DirectoryService.Responses;
@@ -35,23 +36,25 @@ public class StartMultipartUploadFileEndpoint : IEndpoint
 public class StartMultipartUploadFileHandler : ICommandHandler<StartMultipartUploadFileResponse, StartMultipartUploadFileCommand>
 {
     private readonly IMediaAssetsRepository _mediaAssetRepository;
-    private readonly IS3Provider _s3Provider;
+    private readonly IFileStorageProvider _fileStorageProvider;
     private readonly IChunkSizeCalculator _chunkSizeCalculator;
     private readonly ILogger<StartMultipartUploadFileHandler> _logger;
     private readonly IValidator<StartMultipartUploadFileCommand> _validator;
+    private readonly ITransactionManager _transactionManager;
 
     public StartMultipartUploadFileHandler(
-        IS3Provider s3Provider,
+        IFileStorageProvider fileStorageProvider,
         IMediaAssetsRepository mediaAssetRepository,
         ILogger<StartMultipartUploadFileHandler> logger,
         IValidator<StartMultipartUploadFileCommand> validator,
-        IChunkSizeCalculator chunkSizeCalculator)
+        IChunkSizeCalculator chunkSizeCalculator, ITransactionManager transactionManager)
     {
-        _s3Provider = s3Provider;
+        _fileStorageProvider = fileStorageProvider;
         _mediaAssetRepository = mediaAssetRepository;
         _logger = logger;
         _validator = validator;
         _chunkSizeCalculator = chunkSizeCalculator;
+        _transactionManager = transactionManager;
     }
 
     public async Task<Result<StartMultipartUploadFileResponse, Errors>> Handle(StartMultipartUploadFileCommand command, CancellationToken cancellationToken)
@@ -105,9 +108,9 @@ public class StartMultipartUploadFileHandler : ICommandHandler<StartMultipartUpl
             return mediaAssetResult.Error.ToErrors();
         }
 
-        await _mediaAssetRepository.AddAsync(mediaAssetResult.Value, cancellationToken);
+        _mediaAssetRepository.Add(mediaAssetResult.Value, cancellationToken);
 
-        var startMultipartUploadResult = await _s3Provider
+        var startMultipartUploadResult = await _fileStorageProvider
             .StartMultipartUploadAsync(mediaAssetResult.Value.RawKey, mediaAssetResult.Value.MediaData, cancellationToken);
 
         if (startMultipartUploadResult.IsFailure)
@@ -116,7 +119,7 @@ public class StartMultipartUploadFileHandler : ICommandHandler<StartMultipartUpl
             return startMultipartUploadResult.Error.ToErrors();
         }
 
-        var generateChunkUploadUrlsResult = await _s3Provider
+        var generateChunkUploadUrlsResult = await _fileStorageProvider
             .GenerateAllChunkUploadUrls(
                 mediaAssetResult.Value.RawKey,
                 startMultipartUploadResult.Value,
@@ -129,7 +132,7 @@ public class StartMultipartUploadFileHandler : ICommandHandler<StartMultipartUpl
             return generateChunkUploadUrlsResult.Error.ToErrors();
         }
 
-        await _mediaAssetRepository.SaveChangesAsync(cancellationToken);
+        await _transactionManager.SaveChangesAsync(cancellationToken);
 
         _logger.LogInformation("Successfully generated media asset: {mediaAsset}", mediaAssetResult.Value);
 

@@ -2,6 +2,7 @@
 using Core.Validation;
 using CSharpFunctionalExtensions;
 using DirectoryService.Assets;
+using DirectoryService.Database;
 using DirectoryService.FilesStorage;
 using DirectoryService.Requests;
 using DirectoryService.Types;
@@ -34,20 +35,23 @@ public sealed class UploadFileEndpoint : IEndpoint
 public class UploadFileHandler : ICommandHandler<Guid, UploadFileCommand>
 {
     private readonly IMediaAssetsRepository _mediaAssetRepository;
-    private readonly IS3Provider _s3Provider;
+    private readonly IFileStorageProvider _fileStorageProvider;
     private readonly IValidator<UploadFileCommand> _validator;
     private readonly ILogger<UploadFileHandler> _logger;
+    private readonly ITransactionManager _transactionManager;
 
     public UploadFileHandler(
         IMediaAssetsRepository mediaAssetRepository,
-        IS3Provider s3Provider,
+        IFileStorageProvider fileStorageProvider,
         IValidator<UploadFileCommand> validator,
-        ILogger<UploadFileHandler> logger)
+        ILogger<UploadFileHandler> logger, 
+        ITransactionManager transactionManager)
     {
         _mediaAssetRepository = mediaAssetRepository;
-        _s3Provider = s3Provider;
+        _fileStorageProvider = fileStorageProvider;
         _validator = validator;
         _logger = logger;
+        _transactionManager = transactionManager;
     }
 
     public async Task<Result<Guid, Errors>> Handle(
@@ -84,29 +88,29 @@ public class UploadFileHandler : ICommandHandler<Guid, UploadFileCommand>
         }
 
         var mediaAsset = mediaAssetResult.Value;
-        var addResult = await _mediaAssetRepository.AddAsync(mediaAsset, cancellationToken);
+        var addResult = _mediaAssetRepository.Add(mediaAsset, cancellationToken);
         if (addResult.IsFailure)
         {
             _logger.LogInformation("Failed to upload file {fileName}", request.FormFile.Name);
             return addResult.Error.ToErrors();
         }
 
-        var uploadResult = await _s3Provider.UploadFileAsync(
-            mediaAsset.RawKey,
+        var uploadResult = await _fileStorageProvider.UploadFileAsync(
+            mediaAsset.RawKey!,
             request.FormFile.OpenReadStream(),
-            mediaData,
+            mediaData.ContentType.Value,
             cancellationToken);
         if (uploadResult.IsFailure)
         {
             mediaAsset.MarkFailed(DateTime.UtcNow);
-            await _mediaAssetRepository.SaveChangesAsync(cancellationToken);
+            await _transactionManager.SaveChangesAsync(cancellationToken);
             _logger.LogInformation("Failed to upload file {fileName}", request.FormFile.Name);
             return uploadResult.Error.ToErrors();
         }
 
         mediaAsset.MarkUploaded(DateTime.UtcNow);
 
-        await _mediaAssetRepository.SaveChangesAsync(cancellationToken);
+        await _transactionManager.SaveChangesAsync(cancellationToken);
 
         _logger.LogInformation($"Uploaded file {request.FormFile.Name}");
 

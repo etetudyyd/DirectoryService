@@ -1,5 +1,6 @@
 ﻿using Core.Abstractions;
 using CSharpFunctionalExtensions;
+using DirectoryService.Database;
 using DirectoryService.FilesStorage;
 using Framework.Endpoints;
 using Microsoft.AspNetCore.Builder;
@@ -28,16 +29,16 @@ public class DownloadFileEndpoint : IEndpoint
 public class DownloadFileHandler : IQueryHandler<string, DownloadFileQuery>
 {
     private readonly IMediaAssetsRepository _mediaAssetRepository;
-    private readonly IS3Provider _s3Provider;
+    private readonly IFileStorageProvider _fileStorageProvider;
     private readonly ILogger<DownloadFileHandler> _logger;
 
     public DownloadFileHandler(
         IMediaAssetsRepository mediaAssetRepository,
-        IS3Provider s3Provider,
+        IFileStorageProvider fileStorageProvider,
         ILogger<DownloadFileHandler> logger)
     {
         _mediaAssetRepository = mediaAssetRepository;
-        _s3Provider = s3Provider;
+        _fileStorageProvider = fileStorageProvider;
         _logger = logger;
     }
 
@@ -57,7 +58,7 @@ public class DownloadFileHandler : IQueryHandler<string, DownloadFileQuery>
 
         var mediaAsset = mediaAssetResult.Value;
 
-        var downloadResult = await _s3Provider.DownloadFileAsync(mediaAsset.RawKey, cancellationToken);
+        var downloadResult = await _fileStorageProvider.DownloadFileAsync(mediaAsset.RawKey, cancellationToken);
 
         if (downloadResult.IsFailure)
         {

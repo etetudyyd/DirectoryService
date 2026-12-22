@@ -1,6 +1,6 @@
 ﻿using DirectoryService.Assets;
 
-namespace DirectoryService;
+namespace DirectoryService.Database;
 
 public interface IReadDbContext
 {

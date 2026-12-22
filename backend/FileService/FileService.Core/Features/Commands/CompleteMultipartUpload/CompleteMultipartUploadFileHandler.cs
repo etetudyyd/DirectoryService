@@ -2,6 +2,7 @@
 using Core.Validation;
 using CSharpFunctionalExtensions;
 using DirectoryService.Assets;
+using DirectoryService.Database;
 using DirectoryService.FilesStorage;
 using DirectoryService.Requests;
 using FluentValidation;
@@ -32,20 +33,22 @@ public class CompleteMultipartUploadFileEndpoint : IEndpoint
 public class CompleteMultipartUploadFileHandler : ICommandHandler<CompleteMultipartUploadFileCommand>
 {
     private readonly IMediaAssetsRepository _mediaAssetRepository;
-    private readonly IS3Provider _s3Provider;
+    private readonly IFileStorageProvider _fileStorageProvider;
     private readonly ILogger<CompleteMultipartUploadFileHandler> _logger;
     private readonly IValidator<CompleteMultipartUploadFileCommand> _validator;
+    private readonly ITransactionManager _transactionManager;
 
     public CompleteMultipartUploadFileHandler(
-        IS3Provider s3Provider,
+        IFileStorageProvider fileStorageProvider,
         IMediaAssetsRepository mediaAssetRepository,
         ILogger<CompleteMultipartUploadFileHandler> logger,
-        IValidator<CompleteMultipartUploadFileCommand> validator)
+        IValidator<CompleteMultipartUploadFileCommand> validator, ITransactionManager transactionManager)
     {
-        _s3Provider = s3Provider;
+        _fileStorageProvider = fileStorageProvider;
         _mediaAssetRepository = mediaAssetRepository;
         _logger = logger;
         _validator = validator;
+        _transactionManager = transactionManager;
     }
 
     public async Task<UnitResult<Errors>> Handle(
@@ -75,7 +78,7 @@ public class CompleteMultipartUploadFileHandler : ICommandHandler<CompleteMultip
             return GeneralErrors.General.ValueIsInvalid("Amount of eTags is not equal to amount of chunks.").ToErrors();
         }
 
-        var completeResult = await _s3Provider.CompleteMultipartUploadAsync(
+        var completeResult = await _fileStorageProvider.CompleteMultipartUploadAsync(
             mediaAsset.RawKey,
             request.UploadId,
             request.PartETags,
@@ -89,7 +92,7 @@ public class CompleteMultipartUploadFileHandler : ICommandHandler<CompleteMultip
 
         mediaAsset.MarkUploaded(DateTime.UtcNow);
 
-        await _mediaAssetRepository.SaveChangesAsync(cancellationToken);
+        await _transactionManager.SaveChangesAsync(cancellationToken);
 
         _logger.LogInformation("Completed uploading the media asset {mediaAssetId}", request.MediaAssetId);
 

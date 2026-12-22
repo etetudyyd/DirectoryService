@@ -13,7 +13,7 @@ public record FileStorageOptions
     public int UploadUrlExpirationHours { get; init; }
     public int DownloadUrlExpirationHours { get; init; } = 24;
 
-    public int MaxConcurrentRequests { get; init; } = 20;
+    public int MaxConcurrentRequests { get; init; } = 10;
 
     public int RecommendedChunkSizeBytes { get; set; } = 10 * 1024 * 1024;
 
