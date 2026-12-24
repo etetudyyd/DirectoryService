@@ -32,7 +32,7 @@ public class FfmpegProcessRunner : IFfmpegProcessRunner
         if (processResult.IsFailure)
             return processResult.Error;
 
-        return Result.Success<Error>();
+        return UnitResult.Success<Error>();
     }
 
     public async Task<Result<VideoMetadata, Error>> ExtractMetadataAsync(
@@ -60,7 +60,7 @@ public class FfmpegProcessRunner : IFfmpegProcessRunner
         if (processResult.IsFailure)
             return processResult.Error;
 
-        return Result.Success<Error>();
+        return UnitResult.Success<Error>();
     }
 
     private static string BuildFfprobeArguments(string inputFileUrl)
@@ -97,9 +97,9 @@ public class FfmpegProcessRunner : IFfmpegProcessRunner
             "-hls_list_size 0 " +
             "-hls_segment_type mpegts " +
             "-hls_playlist_type vod " +
-            $"-hls_segment_filename {outputDirectory}/{VideoAsset.SEGMENT_FILE_PATTERN} " +
-            $"-master_pl_name {VideoAsset.MASTER_PLAYLIST_NAME} " +
-            $"{outputDirectory}/{VideoAsset.STREAM_PLAYLIST_PATTERN}";
+            $"-hls_segment_filename \"{outputDirectory}/{VideoAsset.SEGMENT_FILE_PATTERN}\" " +
+            $"-master_pl_name \"{VideoAsset.MASTER_PLAYLIST_NAME}\" " +
+            $"\"{outputDirectory}/{VideoAsset.STREAM_PLAYLIST_PATTERN}\"";
     }
 
     private string BuildVideoMappings()

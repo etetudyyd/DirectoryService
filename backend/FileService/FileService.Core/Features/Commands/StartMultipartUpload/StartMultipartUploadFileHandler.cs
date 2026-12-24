@@ -108,7 +108,9 @@ public class StartMultipartUploadFileHandler : ICommandHandler<StartMultipartUpl
             return mediaAssetResult.Error.ToErrors();
         }
 
-        _mediaAssetRepository.Add(mediaAssetResult.Value, cancellationToken);
+        var assetResult = _mediaAssetRepository.Add(mediaAssetResult.Value, cancellationToken);
+        if (assetResult.IsFailure)
+            return assetResult.Error.ToErrors();
 
         var startMultipartUploadResult = await _fileStorageProvider
             .StartMultipartUploadAsync(mediaAssetResult.Value.RawKey, mediaAssetResult.Value.MediaData, cancellationToken);

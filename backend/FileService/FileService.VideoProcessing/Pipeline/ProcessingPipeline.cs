@@ -80,6 +80,8 @@ public class ProcessingPipeline : IProcessingPipeline
         Guid videoAssetId = context.VideoAsset.Id;
 
         context.VideoProcess.Fail(error.Message);
+        context.VideoAsset.FailProcessing(DateTime.UtcNow);
+        context.Cleanup();
         
         _logger.LogError(
             "Video processing step: {VideoAssetId} failed with error: {ErrorMessage}",

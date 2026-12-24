@@ -36,9 +36,23 @@ namespace DirectoryService
 
             _logger.LogInformation("Starting process: {FileName} {Arguments}", command.ExecutableFile, command.Arguments);
 
-            process.Start();
-            Task<string> standardOutputTask = process.StandardOutput.ReadToEndAsync();
-            Task<string> standardErrorTask = process.StandardError.ReadToEndAsync();
+            try
+            {
+                process.Start();
+            }
+            catch (OperationCanceledException)
+            {
+                if (!process.HasExited)
+                    process.Kill(entireProcessTree: true);
+
+                await process.WaitForExitAsync(CancellationToken.None);
+                _logger.LogWarning("Process failed: {FileName} {Arguments}",
+                    command.ExecutableFile,  command.Arguments);
+                return Error.Failure("operation.canceled","Operation cancelled");
+            }
+            
+            Task<string> standardOutputTask = process.StandardOutput.ReadToEndAsync(cancellationToken);
+            Task<string> standardErrorTask = process.StandardError.ReadToEndAsync(cancellationToken);
 
             try
             {

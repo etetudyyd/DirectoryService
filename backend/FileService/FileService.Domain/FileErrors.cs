@@ -36,7 +36,7 @@ public static class FileErrors
         public static Error ProcessFailed()
             => Error.Failure("The process was failed", "PROCESS_FAILED");
 
-        public static Result<VideoMetadata, Error> InvalidFfprobeOutput(string? emptyJsonOutput = null)
+        public static Error InvalidFfprobeOutput()
             => Error.Failure("The Ffprobe output was invalid ", "INVALID_FFPROBE_OUTPUT");
 
         public static Error HlsProcessingFailed(string? failedHlsProcessing = null)

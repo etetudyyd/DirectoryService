@@ -114,7 +114,7 @@ public class UploadHlsStepHandler : IProcessingStepHandler
 
         return extension switch
         {
-            "m3u8" => "application/vnd.apple.mpegurl",
+            ".m3u8" => "application/vnd.apple.mpegurl",
             ".ts" => "video/mp2t",
             _ => "application/octet-stream"
         };

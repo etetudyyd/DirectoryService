@@ -12,7 +12,7 @@ public static class FfprobeOutputParser
     public static Result<VideoMetadata, Error> Parse(string jsonOutput)
     {
         if (string.IsNullOrEmpty(jsonOutput))
-            return FileErrors.InvalidFfprobeOutput("Empty json output.");
+            return FileErrors.InvalidFfprobeOutput();
 
         FfprobeResponse? response;
 
@@ -22,22 +22,22 @@ public static class FfprobeOutputParser
         }
         catch (Exception ex)
         {
-            return FileErrors.InvalidFfprobeOutput($"JSON parse error: {ex.Message}");
+            return FileErrors.InvalidFfprobeOutput();
         }
 
         if (response is null)
-            return FileErrors.InvalidFfprobeOutput("JSON parse error: no response");
+            return FileErrors.InvalidFfprobeOutput();
 
         StreamInfo? stream = response.Streams?.FirstOrDefault();
         if (stream is null)
-            return FileErrors.InvalidFfprobeOutput("JSON parse error: no stream info");
+            return FileErrors.InvalidFfprobeOutput();
 
         if (stream.Width is null || stream.Height is null)
-            return FileErrors.InvalidFfprobeOutput("JSON parse error: missing resolution");
+            return FileErrors.InvalidFfprobeOutput();
 
         double? durationSeconds = response.Format?.Duration;
         if (durationSeconds is null || durationSeconds <= 0)
-            return FileErrors.InvalidFfprobeOutput("JSON parse error: missing duration");
+            return FileErrors.InvalidFfprobeOutput();
         
         var duration = TimeSpan.FromSeconds(durationSeconds.Value);
         
