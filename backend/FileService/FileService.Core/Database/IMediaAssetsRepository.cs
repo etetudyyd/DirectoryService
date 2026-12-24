@@ -3,7 +3,7 @@ using CSharpFunctionalExtensions;
 using DirectoryService.Assets;
 using Shared.SharedKernel;
 
-namespace DirectoryService;
+namespace DirectoryService.Database;
 
 public interface IMediaAssetsRepository
 {

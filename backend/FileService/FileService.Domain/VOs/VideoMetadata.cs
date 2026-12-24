@@ -3,7 +3,7 @@ using Shared.SharedKernel;
 
 namespace DirectoryService.VOs;
 
-public sealed record VideoMetaData
+public sealed record VideoMetadata
 {
     public TimeSpan Duration { get; }
 
@@ -11,14 +11,16 @@ public sealed record VideoMetaData
 
     public int Height { get; }
 
-    private VideoMetaData(TimeSpan duration, int width, int height)
+    private VideoMetadata() { }
+
+    private VideoMetadata(TimeSpan duration, int width, int height)
     {
         Duration = duration;
         Width = width;
         Height = height;
     }
 
-    public static Result<VideoMetaData, Error> Create(TimeSpan duration, int width, int height)
+    public static Result<VideoMetadata, Error> Create(TimeSpan duration, int width, int height)
     {
         if (duration == TimeSpan.Zero)
             return GeneralErrors.General.ValueIsInvalid("duration");
@@ -26,6 +28,6 @@ public sealed record VideoMetaData
         if (width <= 0 || height <= 0)
             return GeneralErrors.General.ValueIsInvalid("resolution");
 
-        return new VideoMetaData(duration, width, height);
+        return new VideoMetadata(duration, width, height);
     }
 }

@@ -17,11 +17,11 @@ public class S3BucketInitializationService : BackgroundService
     public S3BucketInitializationService(
         ILogger<S3BucketInitializationService> logger,
         IAmazonS3 s3Client,
-        IOptions<FileStorageOptions> s3Options)
+        IOptions<FileStorageOptions> fileStorageOptions)
     {
         _logger = logger;
         _s3Client = s3Client;
-        _fileStorageOptions = s3Options.Value;
+        _fileStorageOptions = fileStorageOptions.Value;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)

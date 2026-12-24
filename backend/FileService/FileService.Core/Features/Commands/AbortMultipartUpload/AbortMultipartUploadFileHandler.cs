@@ -2,6 +2,7 @@
 using Core.Validation;
 using CSharpFunctionalExtensions;
 using DirectoryService.Assets;
+using DirectoryService.Database;
 using DirectoryService.FilesStorage;
 using DirectoryService.Requests;
 using FluentValidation;
@@ -32,20 +33,23 @@ public class AbortMultipartUploadFileEndpoint : IEndpoint
 public class AbortMultipartUploadFileHandler : ICommandHandler<AbortMultipartUploadFileCommand>
 {
     private readonly IMediaAssetsRepository _mediaAssetRepository;
-    private readonly IS3Provider _s3Provider;
+    private readonly IFileStorageProvider _fileStorageProvider;
     private readonly ILogger<AbortMultipartUploadFileHandler> _logger;
     private readonly IValidator<AbortMultipartUploadFileCommand> _validator;
+    private readonly ITransactionManager _transactionManager;
 
     public AbortMultipartUploadFileHandler(
-        IS3Provider s3Provider,
+        IFileStorageProvider fileStorageProvider,
         IMediaAssetsRepository mediaAssetRepository,
         ILogger<AbortMultipartUploadFileHandler> logger,
-        IValidator<AbortMultipartUploadFileCommand> validator)
+        IValidator<AbortMultipartUploadFileCommand> validator,
+        ITransactionManager transactionManager)
     {
-        _s3Provider = s3Provider;
+        _fileStorageProvider = fileStorageProvider;
         _mediaAssetRepository = mediaAssetRepository;
         _logger = logger;
         _validator = validator;
+        _transactionManager = transactionManager;
     }
 
     public async Task<UnitResult<Errors>> Handle(
@@ -70,7 +74,7 @@ public class AbortMultipartUploadFileHandler : ICommandHandler<AbortMultipartUpl
             return error.ToErrors();
         }
 
-        var abortResult = await _s3Provider
+        var abortResult = await _fileStorageProvider
             .AbortMultipartUploadAsync(mediaAsset.RawKey, request.UploadId, cancellationToken);
 
         if (abortResult.IsFailure)
@@ -81,7 +85,7 @@ public class AbortMultipartUploadFileHandler : ICommandHandler<AbortMultipartUpl
 
         mediaAsset.MarkFailed(DateTime.UtcNow);
 
-        await _mediaAssetRepository.SaveChangesAsync(cancellationToken);
+        await _transactionManager.SaveChangesAsync(cancellationToken);
 
         _logger.LogInformation("Aborted uploading the media asset {mediaAssetId}", request.MediaAssetId);
 

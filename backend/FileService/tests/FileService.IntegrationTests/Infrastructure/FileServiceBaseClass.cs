@@ -1,14 +1,13 @@
 using Amazon.S3;
-using CSharpFunctionalExtensions;
 using DirectoryService.Assets;
 using DirectoryService.FilesStorage;
 using DirectoryService.Types;
 using DirectoryService.VOs;
 using Microsoft.Extensions.DependencyInjection;
-using Shared.SharedKernel;
 
 namespace DirectoryService.Infrastructure;
 
+[Collection("FileTestsCollection")]
 public class FileServiceBaseClass : IClassFixture<FileServiceTestsWebFactory>, IAsyncLifetime
 {
     private readonly Func<Task> _resetDatabase;
@@ -112,7 +111,7 @@ public class FileServiceBaseClass : IClassFixture<FileServiceTestsWebFactory>, I
 
             await ExecuteInS3Provider(async s3Provider =>
             {
-                await s3Provider.UploadFileAsync(mediaAsset.RawKey, fileInfo.OpenRead(), mediaData, cancellationToken);
+                await s3Provider.UploadFileAsync(mediaAsset.RawKey, fileInfo.OpenRead(), mediaData.ContentType.Value, cancellationToken);
             });
 
             if (status != MediaStatus.UPLOADING)
@@ -155,8 +154,8 @@ public class FileServiceBaseClass : IClassFixture<FileServiceTestsWebFactory>, I
 
     protected async Task ExecuteInS3Client(Func<IAmazonS3, Task> action) => await Execute(action);
 
-    protected async Task<T> ExecuteInS3Provider<T>(Func<IS3Provider, Task<T>> action) => await Execute(action);
+    protected async Task<T> ExecuteInS3Provider<T>(Func<IFileStorageProvider, Task<T>> action) => await Execute(action);
 
-    protected async Task ExecuteInS3Provider(Func<IS3Provider, Task> action) => await Execute(action);
+    protected async Task ExecuteInS3Provider(Func<IFileStorageProvider, Task> action) => await Execute(action);
 
 }

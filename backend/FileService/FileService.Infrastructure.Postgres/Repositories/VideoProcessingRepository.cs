@@ -1,5 +1,6 @@
 ﻿using System.Linq.Expressions;
 using CSharpFunctionalExtensions;
+using DirectoryService.Database;
 using DirectoryService.MediaProcessing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;

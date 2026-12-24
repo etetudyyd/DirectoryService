@@ -2,6 +2,7 @@
 using Core.Validation;
 using CSharpFunctionalExtensions;
 using DirectoryService.Assets;
+using DirectoryService.Database;
 using DirectoryService.FilesStorage;
 using DirectoryService.Requests;
 using DirectoryService.Responses;
@@ -33,17 +34,17 @@ public class GetChunkUploadUrlFileEndpoint : IEndpoint
 public class GetChunkUploadUrlFileHandler : ICommandHandler<GetChunkUploadUrlFileResponse, GetChunkUploadUrlFileCommand>
 {
     private readonly IMediaAssetsRepository _mediaAssetRepository;
-    private readonly IS3Provider _s3Provider;
+    private readonly IFileStorageProvider _fileStorageProvider;
     private readonly ILogger<GetChunkUploadUrlFileHandler> _logger;
     private readonly IValidator<GetChunkUploadUrlFileCommand> _validator;
 
     public GetChunkUploadUrlFileHandler(
-        IS3Provider s3Provider,
+        IFileStorageProvider fileStorageProvider,
         IMediaAssetsRepository mediaAssetRepository,
         ILogger<GetChunkUploadUrlFileHandler> logger,
         IValidator<GetChunkUploadUrlFileCommand> validator)
     {
-        _s3Provider = s3Provider;
+        _fileStorageProvider = fileStorageProvider;
         _mediaAssetRepository = mediaAssetRepository;
         _logger = logger;
         _validator = validator;
@@ -77,7 +78,7 @@ public class GetChunkUploadUrlFileHandler : ICommandHandler<GetChunkUploadUrlFil
             return GeneralErrors.General.ValueIsInvalid("Part number is out of bounds").ToErrors();
         }
 
-        var generateUrlResult = await _s3Provider
+        var generateUrlResult = await _fileStorageProvider
             .GenerateChunkUploadUrl(
                 mediaAsset.RawKey,
                 request.UploadId,

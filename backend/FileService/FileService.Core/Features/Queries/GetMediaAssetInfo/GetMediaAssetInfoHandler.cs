@@ -1,6 +1,7 @@
 ﻿using Core.Abstractions;
 using CSharpFunctionalExtensions;
 using DirectoryService.Assets;
+using DirectoryService.Database;
 using DirectoryService.Dtos;
 using DirectoryService.FilesStorage;
 using DirectoryService.Models;
@@ -31,14 +32,14 @@ public class GetMediaAssetInfoEndpoint : IEndpoint
 
 public class GetMediaAssetInfoHandler : IQueryHandler<MediaAssetInfoDto?, GetMediaAssetInfoHandlerQuery>
 {
-    private readonly IS3Provider _s3Provider;
+    private readonly IFileStorageProvider _fileStorageProvider;
     private readonly IReadDbContext _readDbContext;
 
     public GetMediaAssetInfoHandler(
-        IS3Provider s3Provider,
+        IFileStorageProvider fileStorageProvider,
         IReadDbContext readDbContext)
     {
-        _s3Provider = s3Provider;
+        _fileStorageProvider = fileStorageProvider;
         _readDbContext = readDbContext;
     }
 
@@ -60,7 +61,7 @@ public class GetMediaAssetInfoHandler : IQueryHandler<MediaAssetInfoDto?, GetMed
 
         if (mediaAsset.Status is MediaStatus.READY)
         {
-            (_, bool isFailure, MediaUrl? presignedUrl, Error? error) = await _s3Provider.GetDownloadUrlAsync(mediaAsset.RawKey);
+            (_, bool isFailure, MediaUrl? presignedUrl, Error? error) = await _fileStorageProvider.GetDownloadUrlAsync(mediaAsset.RawKey);
             if (isFailure)
                 return error.ToErrors();
 

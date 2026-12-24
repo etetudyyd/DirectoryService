@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace DirectoryService.Migrations
+namespace FileService.Migrations
 {
     /// <inheritdoc />
     public partial class AddVideoProcessing : Migration

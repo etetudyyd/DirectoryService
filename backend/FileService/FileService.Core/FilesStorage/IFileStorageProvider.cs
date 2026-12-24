@@ -1,15 +1,14 @@
 ﻿using CSharpFunctionalExtensions;
 using DirectoryService.Dtos;
 using DirectoryService.Models;
-using DirectoryService.Responses;
 using DirectoryService.VOs;
 using Shared.SharedKernel;
 
 namespace DirectoryService.FilesStorage;
 
-public interface IS3Provider
+public interface IFileStorageProvider
 {
-    Task<UnitResult<Error>> UploadFileAsync(StorageKey key, Stream stream, MediaData mediaData, CancellationToken cancellationToken);
+    Task<UnitResult<Error>> UploadFileAsync(StorageKey key, Stream stream, string contentType, CancellationToken cancellationToken);
 
     Task<Result<string, Error>> DownloadFileAsync(StorageKey key, CancellationToken cancellationToken);
 

@@ -1,5 +1,6 @@
 using System.Data.Common;
 using Amazon.S3;
+using DirectoryService.Database;
 using DirectoryService.FilesStorage;
 using FileService;
 using Microsoft.AspNetCore.Hosting;
@@ -73,7 +74,7 @@ public class FileServiceTestsWebFactory : WebApplicationFactory<Program>, IAsync
     {
         builder.ConfigureAppConfiguration((_, config) =>
         {
-            config.AddJsonFile(Path.Combine(AppContext.BaseDirectory, "appsettings.Tests.json"), optional:true);
+            config.AddJsonFile(Path.Combine(AppContext.BaseDirectory, "appsettings.Tests.json"), optional: true);
         });
 
         builder.ConfigureTestServices(services =>

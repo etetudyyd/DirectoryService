@@ -5,7 +5,7 @@ using Shared.SharedKernel;
 
 namespace DirectoryService;
 
-public class VideoProcessingService
+public class VideoProcessingService : IVideoProcessingService
 {
     private readonly ILogger<VideoProcessingService> _logger;
     
@@ -30,6 +30,6 @@ public class VideoProcessingService
         
         _logger.LogInformation("Finished processing video: {VideoAssetId}", videoAssetId);
 
-        return UnitResult.Success<Error>();
+        return pipelineResult;
     }
 }

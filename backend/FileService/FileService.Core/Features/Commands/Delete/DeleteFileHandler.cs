@@ -1,5 +1,6 @@
 ﻿using Core.Abstractions;
 using CSharpFunctionalExtensions;
+using DirectoryService.Database;
 using DirectoryService.FilesStorage;
 using Framework.Endpoints;
 using Microsoft.AspNetCore.Builder;
@@ -29,20 +30,22 @@ public class DeleteFileEndpoint : IEndpoint
 public class DeleteFileHandler : ICommandHandler<Guid, DeleteFileCommand>
 {
     private readonly IMediaAssetsRepository _mediaAssetRepository;
-    private readonly IS3Provider _s3Provider;
+    private readonly IFileStorageProvider _fileStorageProvider;
     private readonly HybridCache _cache;
     private readonly ILogger<DeleteFileHandler> _logger;
+    private readonly ITransactionManager _transactionManager;
 
     public DeleteFileHandler(
         IMediaAssetsRepository mediaAssetRepository,
-        IS3Provider s3Provider,
+        IFileStorageProvider fileStorageProvider,
         HybridCache cache,
-        ILogger<DeleteFileHandler> logger)
+        ILogger<DeleteFileHandler> logger, ITransactionManager transactionManager)
     {
         _mediaAssetRepository = mediaAssetRepository;
-        _s3Provider = s3Provider;
+        _fileStorageProvider = fileStorageProvider;
         _cache = cache;
         _logger = logger;
+        _transactionManager = transactionManager;
     }
 
     public async Task<Result<Guid, Errors>> Handle(
@@ -61,7 +64,7 @@ public class DeleteFileHandler : ICommandHandler<Guid, DeleteFileCommand>
 
         var mediaAsset = mediaAssetResult.Value;
 
-        var deleteFileResult = await _s3Provider.DeleteFileAsync(mediaAsset.RawKey, cancellationToken);
+        var deleteFileResult = await _fileStorageProvider.DeleteFileAsync(mediaAsset.RawKey, cancellationToken);
 
         if (deleteFileResult.IsFailure)
         {
@@ -71,7 +74,7 @@ public class DeleteFileHandler : ICommandHandler<Guid, DeleteFileCommand>
 
         mediaAsset.MarkDeleted(DateTime.UtcNow);
 
-        await _mediaAssetRepository.SaveChangesAsync(cancellationToken);
+        await _transactionManager.SaveChangesAsync(cancellationToken);
         await _cache.RemoveAsync(mediaAsset.RawKey.Value, cancellationToken);
 
         _logger.LogInformation($"Deleted file {command.FileId}");

@@ -1,6 +1,8 @@
 ﻿using CSharpFunctionalExtensions;
 using DirectoryService.Assets;
+using DirectoryService.Database;
 using DirectoryService.MediaProcessing;
+using DirectoryService.Pipeline.Steps;
 using Microsoft.Extensions.Logging;
 using Shared.SharedKernel;
 
@@ -41,6 +43,65 @@ public class ProcessingPipeline : IProcessingPipeline
 
         ProcessingContext context = contextResult.Value;
         
+        UnitResult<Error> executionResult = await ExecuteAllStepsAsync(context, cancellationToken);
+        if (executionResult.IsFailure)
+            return await FinalizeWithFailureASync(context, executionResult.Error, cancellationToken);
+        
+        return await FinalizeAsync(context, cancellationToken);
+    }
+
+    private async Task<UnitResult<Error>> FinalizeAsync(
+        ProcessingContext context,
+        CancellationToken cancellationToken)
+    {
+        Guid videoAssetId = context.VideoAsset.Id;
+
+        UnitResult<Error> assetCompleteResult = context.VideoAsset.CompleteProcessing();
+        if (assetCompleteResult.IsFailure)
+            return assetCompleteResult.Error;
+
+        _logger.LogInformation("Processed VideoProcessing for VideoAssetID: {VideoAssetId}", videoAssetId);
+        
+        var saveResult = await _transactionManager.SaveChangesAsync(cancellationToken);
+        if (saveResult.IsFailure)
+        {
+            _logger.LogError("Failed to save VideoProcessing for VideoAssetID: {VideoAssetId}", videoAssetId);
+            return saveResult.Error;
+        }
+        
+        return UnitResult.Success<Error>();
+        }
+
+    private async Task<UnitResult<Error>> FinalizeWithFailureASync(
+        ProcessingContext context,
+        Error error,
+        CancellationToken cancellationToken)
+    {
+        Guid videoAssetId = context.VideoAsset.Id;
+
+        context.VideoProcess.Fail(error.Message);
+        context.VideoAsset.FailProcessing(DateTime.UtcNow);
+        context.Cleanup();
+        
+        _logger.LogError(
+            "Video processing step: {VideoAssetId} failed with error: {ErrorMessage}",
+            videoAssetId,  error.Message);
+        
+        var saveResult = await _transactionManager.SaveChangesAsync(cancellationToken);
+        if (saveResult.IsFailure)
+        {
+            _logger.LogError("Failed to save failure state for VideoAssetID: {VideoAssetId}", videoAssetId);
+            
+            return saveResult.Error;
+        }
+
+        return UnitResult.Failure(error);
+    }
+
+    private async Task<UnitResult<Error>> ExecuteAllStepsAsync(ProcessingContext context, CancellationToken cancellationToken)
+    {
+        Guid videoAssetId = context.VideoAsset.Id; 
+        
         while (true)
         {
             var stepResult = context.VideoProcess.ProcessNextStep();
@@ -56,8 +117,6 @@ public class ProcessingPipeline : IProcessingPipeline
             if (stepResult.Value is null)
             {
                 _logger.LogInformation("All processing steps completed for VideoAssetID: {VideoAssetId}, Status: {Status}",  videoAssetId, context.VideoProcess.Status);
-                context.VideoAsset.CompleteProcessing(DateTime.UtcNow);
-                await _transactionManager.SaveChangesAsync(cancellationToken);
                 return UnitResult.Success<Error>();
             }
             

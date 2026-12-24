@@ -1,6 +1,7 @@
 using Core.Abstractions;
 using CSharpFunctionalExtensions;
 using DirectoryService.Assets;
+using DirectoryService.Database;
 using DirectoryService.Responses;
 using DirectoryService.Types;
 using Framework.Endpoints;

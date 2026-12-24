@@ -2,6 +2,7 @@
 using Core.Validation;
 using CSharpFunctionalExtensions;
 using DirectoryService.Assets;
+using DirectoryService.Database;
 using DirectoryService.FilesStorage;
 using DirectoryService.Requests;
 using FluentValidation;
@@ -32,18 +33,18 @@ public class CancelMultipartUploadFileEndpoint : IEndpoint
 public class CancelMultipartUploadFileHandler : ICommandHandler<CancelMultipartUploadFileCommand>
 {
     private readonly IMediaAssetsRepository _mediaAssetRepository;
-    private readonly IS3Provider _s3Provider;
+    private readonly IFileStorageProvider _fileStorageProvider;
     private readonly ILogger<CancelMultipartUploadFileHandler> _logger;
     private readonly IValidator<CancelMultipartUploadFileCommand> _validator;
 
     public CancelMultipartUploadFileHandler(
         IMediaAssetsRepository mediaAssetRepository,
-        IS3Provider s3Provider,
+        IFileStorageProvider fileStorageProvider,
         ILogger<CancelMultipartUploadFileHandler> logger,
         IValidator<CancelMultipartUploadFileCommand> validator)
     {
         _mediaAssetRepository = mediaAssetRepository;
-        _s3Provider = s3Provider;
+        _fileStorageProvider = fileStorageProvider;
         _logger = logger;
         _validator = validator;
     }
@@ -70,7 +71,7 @@ public class CancelMultipartUploadFileHandler : ICommandHandler<CancelMultipartU
             return error.ToErrors();
         }
 
-        var cancelUploadResult = await _s3Provider
+        var cancelUploadResult = await _fileStorageProvider
             .AbortMultipartUploadAsync(mediaAsset.RawKey, request.UploadId, cancellationToken);
         if (cancelUploadResult.IsFailure)
         {

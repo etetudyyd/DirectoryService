@@ -2,7 +2,7 @@
 
 #nullable disable
 
-namespace DirectoryService.Migrations
+namespace FileService.Migrations
 {
     /// <inheritdoc />
     public partial class Add_Scheme : Migration

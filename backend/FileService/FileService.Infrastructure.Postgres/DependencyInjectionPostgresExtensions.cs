@@ -1,4 +1,5 @@
-﻿using DirectoryService.Repositories;
+﻿using DirectoryService.Database;
+using DirectoryService.Repositories;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -12,6 +13,8 @@ public static class DependencyInjectionPostgresExtensions
     public static IServiceCollection AddInfrastructurePostgres(this IServiceCollection services, IConfiguration configuration)
     {
        services.AddScoped<IMediaAssetsRepository, MediaAssetsRepository>();
+       services.AddScoped<IVideoProcessingRepository, VideoProcessingRepository>();
+       services.AddScoped<ITransactionManager, TransactionManager>();
 
        services.AddDbContextPool<FileServiceDbContext>((sp, options) =>
        {

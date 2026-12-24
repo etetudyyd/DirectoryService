@@ -2,7 +2,7 @@
 using CSharpFunctionalExtensions;
 using Shared.SharedKernel;
 
-namespace DirectoryService;
+namespace DirectoryService.Database;
 
 public interface ITransactionManager
 {

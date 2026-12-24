@@ -68,5 +68,6 @@ public class MediaAssetConfiguration : IEntityTypeConfiguration<MediaAsset>
         });
 
         builder.HasIndex(x => new { x.Status, x.CreatedAt, });
+
     }
 }

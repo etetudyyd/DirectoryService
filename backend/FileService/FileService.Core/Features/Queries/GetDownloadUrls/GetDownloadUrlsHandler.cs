@@ -30,16 +30,16 @@ public class GenerateDownloadUrlsEndpoint : IEndpoint
 
 public class GetDownloadUrlsHandler : IQueryHandler<string[], GetDownloadUrlsQuery>
 {
-    private readonly IS3Provider _s3Provider;
+    private readonly IFileStorageProvider _fileStorageProvider;
     private readonly IValidator<GetDownloadUrlsQuery> _validator;
     private readonly ILogger<GetDownloadUrlsHandler> _logger;
 
     public GetDownloadUrlsHandler(
-        IS3Provider s3Provider,
+        IFileStorageProvider fileStorageProvider,
         ILogger<GetDownloadUrlsHandler> logger,
         IValidator<GetDownloadUrlsQuery> validator)
     {
-        _s3Provider = s3Provider;
+        _fileStorageProvider = fileStorageProvider;
         _logger = logger;
         _validator = validator;
     }
@@ -64,7 +64,7 @@ public class GetDownloadUrlsHandler : IQueryHandler<string[], GetDownloadUrlsQue
             storageKeys.Add(storageKey);
         }
 
-        var downloadResult = await _s3Provider.GetDownloadUrlsAsync(storageKeys);
+        var downloadResult = await _fileStorageProvider.GetDownloadUrlsAsync(storageKeys);
 
         if (downloadResult.IsFailure)
         {

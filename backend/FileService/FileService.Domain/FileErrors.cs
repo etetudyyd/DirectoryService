@@ -1,4 +1,6 @@
-﻿using Shared.SharedKernel;
+﻿using CSharpFunctionalExtensions;
+using DirectoryService.VOs;
+using Shared.SharedKernel;
 
 namespace DirectoryService;
 
@@ -31,6 +33,17 @@ public static class FileErrors
         public static Error OperationCanceled()
             => Error.Failure("The operation was cancelled", "OPERATION_CANCELLED");
 
+        public static Error ProcessFailed()
+            => Error.Failure("The process was failed", "PROCESS_FAILED");
+
+        public static Error InvalidFfprobeOutput()
+            => Error.Failure("The Ffprobe output was invalid ", "INVALID_FFPROBE_OUTPUT");
+
+        public static Error HlsProcessingFailed(string? failedHlsProcessing = null)
+            => Error.Failure("The HLS process was failed", "HLS_PROCESS_FAILED");
+
         public static Error UnknownError()
             => Error.Failure("Unknown error", "UNKNOWN_ERROR");
+
+
 }

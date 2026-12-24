@@ -1,5 +1,6 @@
 using CSharpFunctionalExtensions;
 using DirectoryService.MediaProcessing;
+using DirectoryService.Pipeline.Steps;
 using Shared.SharedKernel;
 
 namespace DirectoryService.Pipeline;

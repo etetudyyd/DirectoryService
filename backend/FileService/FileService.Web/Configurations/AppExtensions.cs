@@ -1,4 +1,5 @@
 ﻿using DirectoryService;
+using FileService;
 using Framework.Endpoints;
 using Framework.Middlewares;
 using Microsoft.EntityFrameworkCore;

@@ -1,5 +1,4 @@
 ﻿using CSharpFunctionalExtensions;
-using DirectoryService.MediaProcessing;
 using DirectoryService.Types;
 using DirectoryService.VOs;
 using Shared.SharedKernel;
@@ -9,17 +8,23 @@ namespace DirectoryService.Assets;
 public class VideoAsset : MediaAsset
 {
     public const long MAX_SIZE = 5_368_709_120; // 5 GB
+
     public const string BUCKET = "videos";
     public const string ALLOWED_CONTENT_TYPE = "video";
     public const string RAW_PREFIX = "raw";
     public const string HLS_PREFIX = "hls";
+
     public const string MASTER_PLAYLIST_NAME = "master.m3u8";
+    public const string STREAM_PLAYLIST_PATTERN = "%v_stream.m3u8";
+    public const string SEGMENT_FILE_PATTERN = "%v_%06d.ts";
 
     public static readonly string[] AllowedExtensions = ["mp4", "mkv", "avi", "mov"];
 
-    public VideoMetaData? MetaData { get; private set; }
-
     public StorageKey HlsRootKey { get; private set; }
+
+    public VideoMetadata? MetaData { get; private set; }
+
+    public Guid? PreviewAssetId { get; private set; }
 
     public VideoAsset() { }
 
@@ -30,7 +35,7 @@ public class VideoAsset : MediaAsset
         MediaStatus status,
         MediaOwner owner,
         StorageKey key)
-        : base(id, mediaData, status, AssetType.VIDEO, owner, key)
+        : base(id, mediaData, status, Types.AssetType.VIDEO, owner, key)
     {
     }
 
@@ -71,20 +76,65 @@ public class VideoAsset : MediaAsset
 
     }
 
-    public void SetMetaData(VideoMetaData mediaData)
+    public void SetMetaData(VideoMetadata mediaData)
     {
         MetaData = mediaData;
     }
 
-    public UnitResult<Error> CompleteProcessing(DateTime timestamp)
+    public UnitResult<Error> SetPreviewAssetId(Guid previewAssetId)
     {
-        Result<StorageKey, Error> newHlsRootKeyResult = HlsRootKey.AppendSegment(MASTER_PLAYLIST_NAME);
-        if (newHlsRootKeyResult.IsFailure)
-            return newHlsRootKeyResult.Error;
+        if (Status != MediaStatus.PROCESSING)
+            return Error.Validation("video.invalid.status", "Preview can only be set while the video is processing");
+        if (previewAssetId == Guid.Empty)
+            return GeneralErrors.General.ValueIsInvalid(nameof(previewAssetId));
 
-        HlsRootKey = newHlsRootKeyResult.Value;
+        PreviewAssetId = previewAssetId;
+        UpdatedAt = DateTime.UtcNow;
+        return UnitResult.Success<Error>();
+    }
 
-        MarkReady(HlsRootKey, timestamp);
+    public Result<StorageKey, Error> GetHlsRootKey()
+    {
+        return StorageKey.Create(BUCKET, HLS_PREFIX, Id.ToString());
+    }
+
+    public Result<StorageKey, Error> GetHlsMasterPlaylistKey()
+    {
+        Result<StorageKey, Error> hlsRoot = GetHlsRootKey();
+        if (hlsRoot.IsFailure)
+            return hlsRoot.Error;
+
+        return hlsRoot.Value.AppendKey(MASTER_PLAYLIST_NAME);
+    }
+
+    public UnitResult<Error> SetHlsMasterPlaylistKey(StorageKey key)
+    {
+        if (Status != MediaStatus.PROCESSING)
+            return Error.Validation("video.invalid.status", "This asset type does not support processing");
+
+        Key = key;
+        UpdatedAt = DateTime.UtcNow;
+
+        return UnitResult.Success<Error>();
+    }
+
+    public UnitResult<Error> CompleteProcessing()
+    {
+        if (Status != MediaStatus.PROCESSING)
+            return Error.Validation("video.invalid.status", "Can only complete processing while the video is processing");
+
+        Result<StorageKey, Error> hlsRootKeyResult = GetHlsRootKey();
+        if (hlsRootKeyResult.IsFailure)
+            return hlsRootKeyResult.Error;
+
+        Result<StorageKey, Error> masterPlaylistKeyResult = GetHlsMasterPlaylistKey();
+        if (masterPlaylistKeyResult.IsFailure)
+            return masterPlaylistKeyResult.Error;
+
+        HlsRootKey = hlsRootKeyResult.Value;
+        Key = masterPlaylistKeyResult.Value;
+        Status = MediaStatus.READY;
+        UpdatedAt = DateTime.UtcNow;
 
         return UnitResult.Success<Error>();
     }
