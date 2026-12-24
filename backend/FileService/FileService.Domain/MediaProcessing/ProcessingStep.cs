@@ -40,7 +40,7 @@ public sealed class ProcessingStep
             return Error.Validation("step.invalid.status", $"Can not start with PENDING process, current: {Status}");
 
         Status = StepStatus.IN_PROGRESS;
-        StartedAt = DateTime.Now;
+        StartedAt = DateTime.UtcNow;
 
         return UnitResult.Success<Error>();
     }
@@ -52,7 +52,7 @@ public sealed class ProcessingStep
 
         Status = StepStatus.COMPLETED;
         ResultData = resultData;
-        CompletedAt = DateTime.Now;
+        CompletedAt = DateTime.UtcNow;
         return UnitResult.Success<Error>();
     }
 
@@ -66,7 +66,7 @@ public sealed class ProcessingStep
 
         Status = StepStatus.FAILED;
         ErrorMessage = errorMessage;
-        CompletedAt = DateTime.Now;
+        CompletedAt = DateTime.UtcNow;
 
         return UnitResult.Success<Error>();
     }

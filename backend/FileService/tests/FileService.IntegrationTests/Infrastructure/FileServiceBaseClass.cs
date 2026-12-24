@@ -1,14 +1,13 @@
 using Amazon.S3;
-using CSharpFunctionalExtensions;
 using DirectoryService.Assets;
 using DirectoryService.FilesStorage;
 using DirectoryService.Types;
 using DirectoryService.VOs;
 using Microsoft.Extensions.DependencyInjection;
-using Shared.SharedKernel;
 
 namespace DirectoryService.Infrastructure;
 
+[Collection("FileTestsCollection")]
 public class FileServiceBaseClass : IClassFixture<FileServiceTestsWebFactory>, IAsyncLifetime
 {
     private readonly Func<Task> _resetDatabase;

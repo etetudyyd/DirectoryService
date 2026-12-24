@@ -1,3 +1,4 @@
-﻿namespace DirectoryService.ProcessRunner;
-
-public record ProcessResult(int ExitCode, string StandardOutput, string StandardError);
+﻿namespace DirectoryService
+{
+    public record ProcessResult(int ExitCode, string StandardOutput, string StandardError);
+}

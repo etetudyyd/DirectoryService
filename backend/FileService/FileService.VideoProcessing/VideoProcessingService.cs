@@ -5,7 +5,7 @@ using Shared.SharedKernel;
 
 namespace DirectoryService;
 
-public class VideoProcessingService
+public class VideoProcessingService : IVideoProcessingService
 {
     private readonly ILogger<VideoProcessingService> _logger;
     

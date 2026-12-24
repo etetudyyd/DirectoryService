@@ -1,6 +1,4 @@
-﻿using Amazon.Extensions.NETCore.Setup;
-using Amazon.Runtime;
-using Amazon.S3;
+﻿using Amazon.S3;
 using DirectoryService.BackgroundServices;
 using DirectoryService.FilesStorage;
 using Microsoft.Extensions.Configuration;

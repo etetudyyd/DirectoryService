@@ -3,7 +3,6 @@ using DirectoryService.FfmpegProcess;
 using DirectoryService.FilesStorage;
 using DirectoryService.MediaProcessing;
 using DirectoryService.Models;
-using DirectoryService.VOs;
 using Microsoft.Extensions.Logging;
 using Shared.SharedKernel;
 

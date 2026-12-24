@@ -56,9 +56,10 @@ public class ProcessingPipeline : IProcessingPipeline
     {
         Guid videoAssetId = context.VideoAsset.Id;
 
-        context.VideoAsset.CompleteProcessing();
-        context.VideoProcess.Complete();
-        
+        UnitResult<Error> assetCompleteResult = context.VideoAsset.CompleteProcessing();
+        if (assetCompleteResult.IsFailure)
+            return assetCompleteResult.Error;
+
         _logger.LogInformation("Processed VideoProcessing for VideoAssetID: {VideoAssetId}", videoAssetId);
         
         var saveResult = await _transactionManager.SaveChangesAsync(cancellationToken);
@@ -114,8 +115,6 @@ public class ProcessingPipeline : IProcessingPipeline
             if (stepResult.Value is null)
             {
                 _logger.LogInformation("All processing steps completed for VideoAssetID: {VideoAssetId}, Status: {Status}",  videoAssetId, context.VideoProcess.Status);
-                context.VideoAsset.CompleteProcessing();
-                await _transactionManager.SaveChangesAsync(cancellationToken);
                 return UnitResult.Success<Error>();
             }
             

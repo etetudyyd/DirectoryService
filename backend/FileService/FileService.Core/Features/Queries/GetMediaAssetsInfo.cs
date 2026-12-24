@@ -4,7 +4,6 @@ using DirectoryService.Assets;
 using DirectoryService.Database;
 using DirectoryService.Dtos;
 using DirectoryService.FilesStorage;
-using DirectoryService.HttpCommunication;
 using DirectoryService.Models;
 using DirectoryService.Requests;
 using DirectoryService.Responses;

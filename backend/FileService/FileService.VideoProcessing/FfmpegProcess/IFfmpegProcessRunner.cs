@@ -14,4 +14,9 @@ public interface IFfmpegProcessRunner
     Task<Result<VideoMetadata, Error>> ExtractMetadataAsync(
         string inputFileUrl,
         CancellationToken cancellationToken = default);
+
+    Task<UnitResult<Error>> GeneratePreviewAsync(
+        string inputFileUrl,
+        string outputFilePath,
+        CancellationToken cancellationToken = default);
 }

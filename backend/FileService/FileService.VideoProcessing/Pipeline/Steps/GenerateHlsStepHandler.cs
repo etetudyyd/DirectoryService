@@ -2,7 +2,6 @@
 using DirectoryService.FfmpegProcess;
 using DirectoryService.FilesStorage;
 using DirectoryService.MediaProcessing;
-using DirectoryService.Models;
 using Microsoft.Extensions.Logging;
 using Shared.SharedKernel;
 
@@ -10,6 +9,8 @@ namespace DirectoryService.Pipeline.Steps;
 
 public class GenerateHlsStepHandler : IProcessingStepHandler
 {
+    public StepType StepType => StepType.GENERATE_HLS;
+    
     private readonly ILogger<ExtractMetadataStepHandler> _logger;
     
     private readonly IFfmpegProcessRunner _ffmpegProcessRunner;
@@ -26,7 +27,6 @@ public class GenerateHlsStepHandler : IProcessingStepHandler
         _fileStorageProvider = fileStorageProvider;
     }
     
-    public StepType StepType => StepType.GENERATE_HLS;
     public async Task<Result<ProcessingContext, Error>> ExecuteAsync(
         ProcessingContext context,
         CancellationToken cancellationToken = default)

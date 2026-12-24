@@ -11,6 +11,8 @@ public sealed record VideoMetadata
 
     public int Height { get; }
 
+    private VideoMetadata() { }
+
     private VideoMetadata(TimeSpan duration, int width, int height)
     {
         Duration = duration;

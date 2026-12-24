@@ -1,6 +1,5 @@
 ﻿using CSharpFunctionalExtensions;
 using DirectoryService.Assets;
-using DirectoryService.ProcessRunner;
 using DirectoryService.VOs;
 using Microsoft.Extensions.Options;
 using Shared.SharedKernel;
@@ -50,6 +49,20 @@ public class FfmpegProcessRunner : IFfmpegProcessRunner
         return FfprobeOutputParser.Parse(processResult.Value.StandardOutput);
     }
 
+    public async Task<UnitResult<Error>> GeneratePreviewAsync(
+        string inputFileUrl,
+        string outputFilePath,
+        CancellationToken cancellationToken = default)
+    {
+        string arguments = $"-y -stats -loglevel error -ss 1 -i \"{inputFileUrl}\" -frames:v 1 -vf \"scale='min(1280,iw)':-2\" -q:v 3 \"{outputFilePath}\"";
+        var command = new ProcessCommand(_options.FfmpegPath, arguments);
+        Result<ProcessResult, Error> processResult = await _processRunner.RunAsync(command, cancellationToken: cancellationToken);
+        if (processResult.IsFailure)
+            return processResult.Error;
+
+        return Result.Success<Error>();
+    }
+
     private static string BuildFfprobeArguments(string inputFileUrl)
     {
         return $"""
@@ -93,11 +106,14 @@ public class FfmpegProcessRunner : IFfmpegProcessRunner
     {
         string encoder = _options.VideoEncoder;
         string preset = _options.VideoPreset;
+        string presetArgument = encoder is "libx264" or "libx265"
+            ? $"-preset {preset} "
+            : string.Empty;
 
         return
-            $"-map \"[v0out]\" -c:v:0 {encoder} -preset {preset} -b:v:0 2M -maxrate:v:0 2M -bufsize:v:0 2M -g 20 " +
-            $"-map \"[v1out]\" -c:v:1 {encoder} -preset {preset} -b:v:1 3M -maxrate:v:1 3M -bufsize:v:1 3M -g 20 " +
-            $"-map \"[v2out]\" -c:v:2 {encoder} -preset {preset} -b:v:2 5M -maxrate:v:2 5M -bufsize:v:2 5M -g 20 ";
+            $"-map \"[v0out]\" -c:v:0 {encoder} {presetArgument}-b:v:0 2M -maxrate:v:0 2M -bufsize:v:0 2M -g 20 " +
+            $"-map \"[v1out]\" -c:v:1 {encoder} {presetArgument}-b:v:1 3M -maxrate:v:1 3M -bufsize:v:1 3M -g 20 " +
+            $"-map \"[v2out]\" -c:v:2 {encoder} {presetArgument}-b:v:2 5M -maxrate:v:2 5M -bufsize:v:2 5M -g 20 ";
     }
 
     private string BuildAudioMappings() =>

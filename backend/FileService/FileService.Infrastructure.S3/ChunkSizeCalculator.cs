@@ -9,9 +9,9 @@ public class ChunkSizeCalculator : IChunkSizeCalculator
 {
     private readonly FileStorageOptions _fileStorageOptions;
 
-    public ChunkSizeCalculator(IOptions<FileStorageOptions> s3Options)
+    public ChunkSizeCalculator(IOptions<FileStorageOptions> fileStorageOptions)
     {
-        _fileStorageOptions = s3Options.Value;
+        _fileStorageOptions = fileStorageOptions.Value;
     }
 
     public Result<(int ChunkSize, int TotalChunks), Error> Calculate(

@@ -1,5 +1,4 @@
 ﻿using System.Net.Http.Json;
-using Amazon.S3.Model;
 using CSharpFunctionalExtensions;
 using DirectoryService.Assets;
 using DirectoryService.Dtos;

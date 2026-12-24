@@ -1,5 +1,4 @@
 ﻿using CSharpFunctionalExtensions;
-using DirectoryService.MediaProcessing;
 using DirectoryService.Types;
 using DirectoryService.VOs;
 using Shared.SharedKernel;
@@ -25,6 +24,8 @@ public class VideoAsset : MediaAsset
 
     public VideoMetadata? MetaData { get; private set; }
 
+    public Guid? PreviewAssetId { get; private set; }
+
     public VideoAsset() { }
 
 
@@ -34,7 +35,7 @@ public class VideoAsset : MediaAsset
         MediaStatus status,
         MediaOwner owner,
         StorageKey key)
-        : base(id, mediaData, status, AssetType.VIDEO, owner, key)
+        : base(id, mediaData, status, Types.AssetType.VIDEO, owner, key)
     {
     }
 
@@ -80,6 +81,18 @@ public class VideoAsset : MediaAsset
         MetaData = mediaData;
     }
 
+    public UnitResult<Error> SetPreviewAssetId(Guid previewAssetId)
+    {
+        if (Status != MediaStatus.PROCESSING)
+            return Error.Validation("video.invalid.status", "Preview can only be set while the video is processing");
+        if (previewAssetId == Guid.Empty)
+            return GeneralErrors.General.ValueIsInvalid(nameof(previewAssetId));
+
+        PreviewAssetId = previewAssetId;
+        UpdatedAt = DateTime.UtcNow;
+        return UnitResult.Success<Error>();
+    }
+
     public Result<StorageKey, Error> GetHlsRootKey()
     {
         return StorageKey.Create(BUCKET, HLS_PREFIX, Id.ToString());
@@ -107,13 +120,21 @@ public class VideoAsset : MediaAsset
 
     public UnitResult<Error> CompleteProcessing()
     {
-        Result<StorageKey, Error> newHlsRootKeyResult = HlsRootKey.AppendSegment(MASTER_PLAYLIST_NAME);
-        if (newHlsRootKeyResult.IsFailure)
-            return newHlsRootKeyResult.Error;
+        if (Status != MediaStatus.PROCESSING)
+            return Error.Validation("video.invalid.status", "Can only complete processing while the video is processing");
 
-        HlsRootKey = newHlsRootKeyResult.Value;
+        Result<StorageKey, Error> hlsRootKeyResult = GetHlsRootKey();
+        if (hlsRootKeyResult.IsFailure)
+            return hlsRootKeyResult.Error;
 
-        MarkReady(HlsRootKey, DateTime.UtcNow);
+        Result<StorageKey, Error> masterPlaylistKeyResult = GetHlsMasterPlaylistKey();
+        if (masterPlaylistKeyResult.IsFailure)
+            return masterPlaylistKeyResult.Error;
+
+        HlsRootKey = hlsRootKeyResult.Value;
+        Key = masterPlaylistKeyResult.Value;
+        Status = MediaStatus.READY;
+        UpdatedAt = DateTime.UtcNow;
 
         return UnitResult.Success<Error>();
     }

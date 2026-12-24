@@ -20,11 +20,11 @@ public class FileStorageProvider : IFileStorageProvider
 
     public FileStorageProvider(
         IAmazonS3 s3Client,
-        IOptions<FileStorageOptions> s3Options,
+        IOptions<FileStorageOptions> fileStorageOptions,
         ILogger<FileStorageProvider> logger)
     {
         _s3Client = s3Client;
-        _fileStorageOptions = s3Options.Value;
+        _fileStorageOptions = fileStorageOptions.Value;
         _logger = logger;
         _requestsSemaphore = new SemaphoreSlim(_fileStorageOptions.MaxConcurrentRequests);
     }
